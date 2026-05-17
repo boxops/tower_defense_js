@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tower Defense — Tests</title>
+  <style>
+    body { background: #0a0a1e; color: #c8d8ff; font-family: monospace; padding: 24px; }
+    h1   { color: #4488ff; margin-bottom: 16px; }
+    #summary       { font-size: 18px; font-weight: bold; margin-bottom: 16px; padding: 10px; }
+    .pass-summary  { color: #00ff88; }
+    .fail-summary  { color: #ff4444; }
+    .pass { color: #00cc66; margin: 2px 0; }
+    .fail { color: #ff4444; margin: 2px 0; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Sci-Fi Tower Defense — Unit Tests</h1>
+  <div id="summary">Running...</div>
+  <div id="results"></div>
+  <script type="module">
+    import { renderResults } from './test.js';
+    renderResults();
+  </script>
+</body>
+</html>

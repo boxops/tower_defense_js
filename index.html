@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sci-Fi Tower Defense</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-wrapper">
+
+  <!-- Canvas stack -->
+  <div id="canvas-container">
+    <canvas id="canvas-bg" width="1152" height="768"></canvas>
+    <canvas id="canvas-fg" width="1152" height="768"></canvas>
+    <!-- Wave banner lives inside the canvas container so it overlays correctly -->
+    <div id="wave-banner" class="wave-banner" style="opacity:0"></div>
+  </div>
+
+  <!-- HUD bar (above canvas) -->
+  <div id="hud">
+    <div class="hud-item">
+      <span class="hud-label">LIVES</span>
+      <span id="hud-lives" class="hud-value lives">20</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">GOLD</span>
+      <span id="hud-gold" class="hud-value gold">150</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">WAVE</span>
+      <span id="hud-wave" class="hud-value">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">SCORE</span>
+      <span id="hud-score" class="hud-value">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">MODE</span>
+      <span id="hud-diff" class="hud-value" style="color:#4488ff">Normal</span>
+    </div>
+    <button id="send-early-btn" onclick="game.sendEarlyWave()" style="display:none">Send Early</button>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="ui-panel"></div>
+
+  <!-- Menu / Game Over overlay -->
+  <div id="overlay"></div>
+
+  <!-- Keyboard hint -->
+  <div id="hotkeys">1-5: Place tower &nbsp;|&nbsp; ESC: Deselect &nbsp;|&nbsp; SPACE: Send wave early</div>
+
+</div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
