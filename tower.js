@@ -1,5 +1,5 @@
 import { TOWER_DEFS } from './constants.js';
-import { createProjectile, LaserBeam, TeslaArc } from './projectile.js';
+import { createProjectile, LaserBeam, TeslaArc, RailgunBeam } from './projectile.js';
 
 export class Tower {
   constructor(col, row, type, grid) {
@@ -178,14 +178,78 @@ export class TeslaTower extends Tower {
   }
 }
 
+// ─── Railgun Tower ────────────────────────────────────────────────────────────
+export class RailgunTower extends Tower {
+  constructor(col, row, grid) { super(col, row, 'RAILGUN', grid); }
+
+  _fire(game) {
+    // Fire a piercing beam along the current angle through all enemies in line
+    const beam = new RailgunBeam({
+      x: this.x, y: this.y,
+      angle: this.angle,
+      range: this.range,
+      target: this.target,
+      damage: this.damage,
+      damageType: this.damageType,
+      type: 'RAILGUN_BEAM',
+      tower: this,
+      game,
+    });
+    game.projectiles.push(beam);
+    game.spawnParticles(this.x, this.y, this.glowColor, 4, 30, 0.18);
+  }
+}
+
+// ─── Flamethrower Tower ───────────────────────────────────────────────────────
+export class FlamethrowerTower extends Tower {
+  constructor(col, row, grid) {
+    super(col, row, 'FLAMETHROWER', grid);
+    const def = TOWER_DEFS.FLAMETHROWER;
+    this.burnDps      = def.burnDps;
+    this.burnDuration = def.burnDuration;
+  }
+
+  // Target the closest enemy (not furthest-progressed) since short range
+  _acquireTarget(enemies) {
+    if (this.target && !this.target.dead) {
+      if (Math.hypot(this.target.x - this.x, this.target.y - this.y) <= this.range) return;
+    }
+    this.target = null;
+    let best = null, bestDist = Infinity;
+    for (const e of enemies) {
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - this.x, e.y - this.y);
+      if (d <= this.range && d < bestDist) {
+        best = e; bestDist = d;
+      }
+    }
+    this.target = best;
+  }
+
+  _fire(game) {
+    const p = createProjectile('FLAME', {
+      x: this.x, y: this.y,
+      target: this.target,
+      damage: this.damage,
+      damageType: this.damageType,
+      burnDps: this.burnDps,
+      burnDuration: this.burnDuration,
+      tower: this,
+    });
+    game.projectiles.push(p);
+  }
+}
+
 // ─── Factory ──────────────────────────────────────────────────────────────────
 export function createTower(type, col, row, grid) {
   switch (type) {
-    case 'LASER':   return new LaserTower(col, row, grid);
-    case 'PLASMA':  return new PlasmaTower(col, row, grid);
-    case 'MISSILE': return new MissileTower(col, row, grid);
-    case 'CRYO':    return new CryoTower(col, row, grid);
-    case 'TESLA':   return new TeslaTower(col, row, grid);
+    case 'LASER':        return new LaserTower(col, row, grid);
+    case 'PLASMA':       return new PlasmaTower(col, row, grid);
+    case 'MISSILE':      return new MissileTower(col, row, grid);
+    case 'CRYO':         return new CryoTower(col, row, grid);
+    case 'TESLA':        return new TeslaTower(col, row, grid);
+    case 'RAILGUN':      return new RailgunTower(col, row, grid);
+    case 'FLAMETHROWER': return new FlamethrowerTower(col, row, grid);
     default: throw new Error(`Unknown tower type: ${type}`);
   }
 }

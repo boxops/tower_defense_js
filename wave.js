@@ -24,7 +24,10 @@ export class WaveManager {
     this.spawnQueue = [];
 
     const def = this._getDefinition(this.waveNumber);
-    game.ui.showWaveBanner(this.waveNumber, !!def.boss);
+    const bannerText = def.boss
+      ? `⚠ WAVE ${this.waveNumber} — BOSS`
+      : `WAVE ${this.waveNumber}`;
+    game.ui.showWaveBanner(bannerText, !!def.boss);
 
     let t = 0;
     for (const group of def.groups) {

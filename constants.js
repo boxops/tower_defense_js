@@ -109,6 +109,35 @@ export const TOWER_DEFS = {
       3: { damage: 80,  range: 185, fireRate: 2.8, cost: 200 },
     },
   },
+  RAILGUN: {
+    name: 'Railgun',
+    color: '#ff8800',
+    glowColor: '#ff6600',
+    baseCost: 200,
+    projectileType: 'RAILGUN_BEAM',
+    damageType: 'ENERGY',
+    piercing: true,
+    levels: {
+      1: { damage: 120, range: 240, fireRate: 0.45, cost: 0   },
+      2: { damage: 190, range: 260, fireRate: 0.60, cost: 160 },
+      3: { damage: 280, range: 280, fireRate: 0.80, cost: 280 },
+    },
+  },
+  FLAMETHROWER: {
+    name: 'Flamethrower',
+    color: '#ff4400',
+    glowColor: '#ff2200',
+    baseCost: 140,
+    projectileType: 'FLAME',
+    damageType: 'EXPLOSIVE',
+    burnDps: 14,
+    burnDuration: 2.0,
+    levels: {
+      1: { damage: 8,  range: 100, fireRate: 6,  cost: 0   },
+      2: { damage: 14, range: 115, fireRate: 8,  cost: 110 },
+      3: { damage: 22, range: 130, fireRate: 11, cost: 210 },
+    },
+  },
 };
 
 // ─── Enemy Definitions ────────────────────────────────────────────────────────
@@ -123,6 +152,8 @@ export const ENEMY_DEFS = {
     glowColor: '#00cc66',
     size: 10,
     isBoss: false,
+    lore: 'Expendable biomechanical infantry deployed in swarms.',
+    special: 'None',
   },
   SPEEDER: {
     name: 'Phase Runner',
@@ -136,6 +167,8 @@ export const ENEMY_DEFS = {
     isBoss: false,
     slowImmunityInterval: 8,
     slowImmunityDuration: 1,
+    lore: 'Frictionless hull optimized for rapid breach missions.',
+    special: 'Periodically immune to slows',
   },
   ARMORED: {
     name: 'Iron Scarab',
@@ -148,6 +181,8 @@ export const ENEMY_DEFS = {
     size: 13,
     isBoss: false,
     energyVulnerability: 1.6,
+    lore: 'Iron-clad exoskeleton harvested from decommissioned warships.',
+    special: 'Vulnerable to ENERGY damage',
   },
   HEALER: {
     name: 'Synapse Drone',
@@ -161,6 +196,8 @@ export const ENEMY_DEFS = {
     isBoss: false,
     healRadius: 80,
     healAmount: 8,
+    lore: 'Field medic drone broadcasting regenerative nanites.',
+    special: 'Heals nearby allies',
   },
   BEHEMOTH: {
     name: 'Titan Construct',
@@ -173,16 +210,20 @@ export const ENEMY_DEFS = {
     size: 22,
     isBoss: true,
     energyVulnerability: 0.8,
+    lore: 'Ancient titan-class construct. Splits into Grunts on death.',
+    special: 'Spawns 3 Grunts on death',
   },
 };
 
 // ─── Projectile Definitions ───────────────────────────────────────────────────
 export const PROJECTILE_DEFS = {
-  LASER_BEAM:  { color: '#00e5ff', glowColor: '#00e5ff', radius: 3,  speed: 0,   lifetime: 0.07 },
-  PLASMA_ORB:  { color: '#ff6600', glowColor: '#ff4400', radius: 8,  speed: 200 },
-  MISSILE:     { color: '#ff2266', glowColor: '#ff0044', radius: 5,  speed: 280 },
-  CRYO_SHARD:  { color: '#88ccff', glowColor: '#2288ff', radius: 4,  speed: 380 },
-  TESLA_ARC:   { color: '#cc44ff', glowColor: '#aa00ff', radius: 3,  speed: 0,   lifetime: 0.12 },
+  LASER_BEAM:   { color: '#00e5ff', glowColor: '#00e5ff', radius: 3,  speed: 0,   lifetime: 0.07 },
+  PLASMA_ORB:   { color: '#ff6600', glowColor: '#ff4400', radius: 8,  speed: 200 },
+  MISSILE:      { color: '#ff2266', glowColor: '#ff0044', radius: 5,  speed: 280 },
+  CRYO_SHARD:   { color: '#88ccff', glowColor: '#2288ff', radius: 4,  speed: 380 },
+  TESLA_ARC:    { color: '#cc44ff', glowColor: '#aa00ff', radius: 3,  speed: 0,   lifetime: 0.12 },
+  RAILGUN_BEAM: { color: '#ff8800', glowColor: '#ff6600', radius: 4,  speed: 0,   lifetime: 0.12 },
+  FLAME:        { color: '#ff4400', glowColor: '#ff2200', radius: 5,  speed: 320 },
 };
 
 // ─── Difficulty Definitions ───────────────────────────────────────────────────
@@ -287,3 +328,75 @@ export const WAVE_DEFINITIONS = [
   // Wave 10 — BOSS
   { boss: true, groups: [{ type: 'SPEEDER', count: 8, interval: 0.5 }, { type: 'BEHEMOTH', count: 2, interval: 5 }, { type: 'HEALER', count: 3, interval: 2.0 }] },
 ];
+
+// ─── Deployable Definitions ───────────────────────────────────────────────────
+export const DEPLOYABLE_DEFS = {
+  MINE: {
+    name: 'Prox. Mine',
+    color: '#ffcc00',
+    glowColor: '#ff9900',
+    cost: 45,
+    triggerRadius: 38,
+    damage: 320,
+    splashRadius: 80,
+    singleUse: true,
+    desc: 'Detonates when enemies come close.',
+  },
+  BARRIER: {
+    name: 'Barrier Wall',
+    color: '#4488ff',
+    glowColor: '#2266ff',
+    cost: 65,
+    hp: 500,
+    maxHp: 500,
+    damageOnEntry: 80,
+    singleUse: false,
+    desc: 'Force-field wall. Damages enemies that pass through.',
+  },
+  GRENADE: {
+    name: 'Grenade',
+    color: '#88ff44',
+    glowColor: '#55cc22',
+    cost: 35,
+    fuseTime: 3.0,
+    damage: 220,
+    splashRadius: 96,
+    singleUse: true,
+    desc: 'Explodes after 3 seconds.',
+  },
+};
+
+// ─── Skin Definitions ─────────────────────────────────────────────────────────
+export const SKIN_DEFS = {
+  DEFAULT:  { name: 'Default',  rarity: 'COMMON',   color: null,      glow: null      },
+  FROST:    { name: 'Frost',    rarity: 'UNCOMMON',  color: '#aaddff', glow: '#66aaff' },
+  NEON:     { name: 'Neon',     rarity: 'UNCOMMON',  color: '#00ff88', glow: '#00cc66' },
+  GOLD:     { name: 'Gilded',   rarity: 'RARE',      color: '#ffd700', glow: '#ffaa00' },
+  GHOST:    { name: 'Ghost',    rarity: 'RARE',      color: '#ddeeff', glow: '#aabbdd' },
+  VOID:     { name: 'Void',     rarity: 'EPIC',      color: '#cc00ff', glow: '#9900cc' },
+  INFERNO:  { name: 'Inferno',  rarity: 'EPIC',      color: '#ff3300', glow: '#cc1100' },
+};
+
+export const RARITY_COLORS = {
+  COMMON:   '#8899aa',
+  UNCOMMON: '#44cc55',
+  RARE:     '#4488ff',
+  EPIC:     '#cc44ff',
+};
+
+export const CRATE_DEFS = {
+  STANDARD: {
+    name: 'Supply Crate',
+    cost: 100,
+    desc: '1 skin · Common–Rare pool',
+    skinCount: 1,
+    weights: [['FROST',30],['NEON',30],['GOLD',25],['GHOST',12],['VOID',2],['INFERNO',1]],
+  },
+  PREMIUM: {
+    name: 'Elite Crate',
+    cost: 250,
+    desc: '2 skins · Uncommon–Epic pool',
+    skinCount: 2,
+    weights: [['FROST',20],['NEON',20],['GOLD',22],['GHOST',18],['VOID',12],['INFERNO',8]],
+  },
+};

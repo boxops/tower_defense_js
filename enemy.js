@@ -98,6 +98,7 @@ export class Enemy {
       this.dead = true;
       game.gold  += this.reward;
       game.score += Math.ceil(this.reward * 10 * (game.scoreMult ?? 1));
+      game.spawnCoinAnimation(this.x, this.y, this.reward);
       this.onDeath(game);
     }
   }
@@ -142,6 +143,7 @@ export class Enemy {
         this.dead = true;
         game.gold  += this.reward;
         game.score += Math.ceil(this.reward * 10 * (game.scoreMult ?? 1));
+        game.spawnCoinAnimation(this.x, this.y, this.reward);
         this.onDeath(game);
       }
     }

@@ -107,6 +107,22 @@ export class CryoProjectile extends HomingProjectile {
   }
 }
 
+// Flame — homing + burn (flamethrower)
+export class FlameProjectile extends HomingProjectile {
+  constructor(opts) {
+    super(opts);
+    const def = TOWER_DEFS.FLAMETHROWER;
+    this.burnDps      = opts.burnDps ?? def.burnDps;
+    this.burnDuration = opts.burnDuration ?? def.burnDuration;
+  }
+
+  _applyEffect(enemy, game) {
+    enemy.applyStatus('burn', { dps: this.burnDps, timer: this.burnDuration });
+    game.spawnParticles(enemy.x, enemy.y, '#ff4400', 5, 35, 0.28);
+    game.spawnParticles(enemy.x, enemy.y, '#ffaa00', 3, 20, 0.2);
+  }
+}
+
 // ─── Instant Beam (Laser) ─────────────────────────────────────────────────────
 export class LaserBeam extends Projectile {
   constructor(opts) {
@@ -115,6 +131,50 @@ export class LaserBeam extends Projectile {
     this.lifetime = def.lifetime;
     this.x2 = opts.target.x;
     this.y2 = opts.target.y;
+  }
+
+  update(dt, game) {
+    this.lifetime -= dt;
+    if (this.lifetime <= 0) this.dead = true;
+  }
+}
+
+// ─── Railgun Beam — piercing line shot ───────────────────────────────────────
+export class RailgunBeam extends Projectile {
+  constructor(opts) {
+    super(opts);
+    const def = PROJECTILE_DEFS.RAILGUN_BEAM;
+    this.lifetime = def.lifetime;
+    // Direction from tower angle
+    const angle = opts.angle ?? 0;
+    const range  = opts.range ?? 240;
+    this.x2 = opts.x + Math.cos(angle) * range;
+    this.y2 = opts.y + Math.sin(angle) * range;
+    this.angle = angle;
+    this.range = range;
+    // Hit all enemies along the beam line on creation
+    this._hitEnemies(opts.game, opts.x, opts.y, angle, range, opts.damage, opts.damageType);
+  }
+
+  _hitEnemies(game, ox, oy, angle, range, damage, damageType) {
+    if (!game) return;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    for (const e of game.enemies) {
+      if (e.dead) continue;
+      // Vector from origin to enemy
+      const ex = e.x - ox;
+      const ey = e.y - oy;
+      // Projection along beam
+      const proj = ex * dx + ey * dy;
+      if (proj < 0 || proj > range) continue;
+      // Perpendicular distance
+      const perpDist = Math.abs(ex * dy - ey * dx);
+      if (perpDist <= 12) {
+        e.takeDamage(damage, damageType, game);
+        game.spawnParticles(e.x, e.y, '#ff8800', 5, 40, 0.25);
+      }
+    }
   }
 
   update(dt, game) {
@@ -141,11 +201,13 @@ export class TeslaArc extends Projectile {
 // ─── Factory helper ───────────────────────────────────────────────────────────
 export function createProjectile(type, opts) {
   switch (type) {
-    case 'PLASMA_ORB':  return new PlasmaProjectile({ ...opts, type });
-    case 'MISSILE':     return new MissileProjectile({ ...opts, type });
-    case 'CRYO_SHARD':  return new CryoProjectile({ ...opts, type });
-    case 'LASER_BEAM':  return new LaserBeam({ ...opts, type });
-    case 'TESLA_ARC':   return new TeslaArc({ ...opts, type });
-    default:            return new HomingProjectile({ ...opts, type });
+    case 'PLASMA_ORB':   return new PlasmaProjectile({ ...opts, type });
+    case 'MISSILE':      return new MissileProjectile({ ...opts, type });
+    case 'CRYO_SHARD':   return new CryoProjectile({ ...opts, type });
+    case 'LASER_BEAM':   return new LaserBeam({ ...opts, type });
+    case 'TESLA_ARC':    return new TeslaArc({ ...opts, type });
+    case 'RAILGUN_BEAM': return new RailgunBeam({ ...opts, type });
+    case 'FLAME':        return new FlameProjectile({ ...opts, type });
+    default:             return new HomingProjectile({ ...opts, type });
   }
 }
